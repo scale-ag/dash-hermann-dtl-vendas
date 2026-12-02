@@ -7,8 +7,10 @@
 
 - **Cliente:** Hermann Greb · **Produto principal:** “Trader Lucrativo - Método Hermann Greb” (Hotmart, R$ 297).
 - **Funil:** tráfego direto (Meta Ads → página de vendas → checkout Hotmart). Campanhas com prefixo **`DTL`**.
-- **Modelo:** mesmo layout/engine de `scale-ag/dash-giaco-sdc-form7`, adaptado a VENDAS + aba **Otimização**.
-  Abas: **Visão Geral · Meta Ads · Otimização · Insights de IA** (ids `geral`/`meta`/`otm`/`rel`).
+- **Layout (desde 02/12/2026):** cópia do layout/engine da dashboard **"MPI · Vendas"** (`scaleagenciaaa/mpi-vendas-dash`,
+  render em SVG puro, sem Chart.js), com as **cores da nossa dash** (pedido do cliente: layout e KPIs iguais, cores mantidas).
+  Abas no topo: **Visão Geral · Consolidado · Meta Ads · ⚡ Otimização · Ciclo do Mês · Histórico**
+  (ids `geral`/`consolidado`/`meta`/`v2`/`ciclo`/`historico`). Destaques pedidos: **ROAS front** e **take rate do upsell**.
 - **Meta Ads:** planilha `1i2qU4Xwfy3M1bpThUyh7A8C4e5dGrbILPss_okqq-7E` — **3 abas SOMADAS** (`META_TABS` no build):
   aba original (gid `0`, conta que caiu em 24/11 — congelada com o histórico até 23/11) + abas **`BM1`** e **`BM2`**
   (contas novas, lidas pelo NOME via gviz). Colunas pelo nome (a ordem varia entre abas):
@@ -65,7 +67,15 @@ O padrão da UTM mudou em **14/11/2026**:
   casa as vendas antigas por ID (testa `co` e `t` contra Ad ID e Ad Set ID).
 - Origem: `meta` (UTM paga/ID/Meta-Ads), `organico` (link_in_bio, organic_*), `hotmart` (HOTMART_*), `sem_utm`.
 
-### Aba Otimização — layout "ROAS em selos" (`renderOtTable` em `app.js`)
+### Mapeamento MPI → Trader Lucrativo (bloco de adaptação em `app.js`)
+- "Order bump" do MPI = **Sala** (`ob` key `sala`); "upsell/downsell" do MPI = **DNA Expert 6m / 3m** (`up`/`down`).
+- ROAS: **ROAS front** (só o produto de R$ 297) → **ROAS c/Up+Down** → **ROAS total** (+ Sala). No MPI o OB é alocado
+  ∝ vendas; aqui upsell/downsell/Sala vêm com o anúncio do comprador (campos `up/dn/sl` no `grain`) → valores REAIS por linha.
+- **Take Up** (upsells ÷ vendas do front) em todas as tabelas de campanha/conjunto/anúncio e nos KPIs.
+- Sem Google, Criativos, Otimização Micro nem meta de investimento mensal (eram do MPI). Sem "rateio" estimado: venda sem
+  anúncio identificado aparece como "— sem rastreio —" dentro da campanha.
+
+### (antigo) Aba Otimização — layout "ROAS em selos" (`renderOtTable`) — substituído pela Otimização V2 do MPI
 Três tabelas empilhadas **Campanhas → Conjuntos → Anúncios** (ids `oCampT`/`oSetT`/`oAdT`), ordenadas por Gasto ▼.
 Colunas: Gasto · Faturamento (só front) · **ROAS** (front) · **ROAS c/UP** · **ROAS c/UP+DOWN** · **ROAS c/SALA** (total)
 · Vendas · CPA · Decisão. ROAS em selo: verde ≥ meta ROAS do painel (padrão 1,00 = empate) · amarelo ≥ 80% · vermelho
@@ -85,11 +95,14 @@ ainda matura); o gestor pode fixar outra no painel (ou `META_CPA` no build). A M
 ## Arquitetura
 
 ```
-build/build.py            # lê os 2 CSVs, dedupe, origem, cruzamento UTM×Meta; emite sales[]/meta[] (registros brutos)
-build/template.html       # esqueleto HTML (placeholders __STYLES__, __APP_JS__, __DATA_JSON__, __BUILD_ID__)
-build/identidade-visual.css  # TODAS as cores (tema claro/escuro)
-build/estilos.css         # layout/componentes (+ bloco "Aba Otimização")
-build/app.js              # lógica + render (KPIs, funil, tabelas, filtro cruzado, rateio, decisão, alertas)
+build/build.py            # lê as planilhas, dedupe, origem, cruzamento UTM×Meta (process) e converte p/ o formato
+                          # do front (to_front): meta.daily, meta.grain (dia×campanha×conjunto×anúncio com front +
+                          # upsell/downsell/Sala REAIS por anúncio), ob.daily (up/down/sala), extra.salaWeeks
+build/template.html       # HTML do layout MPI (placeholders __STYLES__, __APP_JS__, __DATA_JSON__, __BUILD_ID__)
+build/identidade-visual.css  # TODAS as cores (nomes de variável do MPI: --grn* = destaque azul nosso, --gold*, --good/--bad)
+build/estilos.css         # layout/componentes do MPI (cores fixas já trocadas pela nossa paleta) + extras
+build/app.js              # engine do MPI + BLOCO DE ADAPTAÇÃO (antes do BOOT) que redefine prep/accum/KPIs/card
+                          # Upsell-Downsell-Sala/Consolidado/árvore/Otimização V2/cobertura p/ o nosso funil
 build/relatorios.json     # Insights de Tráfego (vazio — sem Routine de IA)
 .github/workflows/deploy.yml  # build + Pages (workflow_dispatch + schedule + push)
 SETUP-CRON.md             # valores exatos do cron-job.org

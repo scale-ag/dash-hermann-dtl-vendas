@@ -1,3 +1,6 @@
+> **Atenção:** este guia descreve o layout ANTIGO (engine do `dash-giaco-sdc-form7`). Desde 02/12/2026 o front-end
+> segue o layout da dashboard "MPI · Vendas" — ver `CLAUDE.md`.
+
 # Guia de Replicação — Dashboard de BI estática (HTML/CSS/JS + Chart.js)
 
 Este guia contém **tudo** para replicar este modelo de dashboard para outros

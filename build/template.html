@@ -1,299 +1,198 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- cache-bust: pagina nunca servida de cache; dados mudam a cada 30 min -->
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-<meta name="build" content="__BUILD_ID__">
+<meta name="robots" content="noindex, nofollow">
 <title>Vendas · Trader Lucrativo · DTL</title>
-<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABJGlDQ1BJQ0MgUHJvZmlsZQAAeJxjYGAycHRxcmUSYGDIzSspCnJ3UoiIjFJgP8/AxsDMAAaJycUFjgEBPiB2Xn5eKgMG+HaNgRFEX9YFmYUpjxdwJRcUlQDpP0BslJJanMzAwGgAZGeXlxQAxRnnANkiSdlg9gYQuygkyBnIPgJk86VD2FdA7CQI+wmIXQT0BJD9BaQ+Hcxm4gCbA2HLgNglqRUgexmc8wsqizLTM0oUDC0tLRUcU/KTUhWCK4tLUnOLFTzzkvOLCvKLEktSU4BqIe4DA0GIQlCIaQA1WmiS6G+CABQPENbnQHD4MoqdQYghQHJpURmUychkTJiPMGOOBAOD/1IGBpY/CDGTXgaGBToMDPxTEWJqhgwMAvoMDPvmAADAxk/9GlU2EAAACaZJREFUeJztWl1MXNUW/vY5Z2aYlrYwlZLSH1OaFDOtKVGIpS2IPyXYNjwQo0iaqxibxsf60qj1QWNq9AF6NTUmiNIo8UkMQgoP/tbUUkJAkUpFTAulTYeOYHGAc+bM3t99mJ5dplCMvQ9tjV9yMudnr72/tdbea6195oCkAACSNSRPknR4+8JhkmPNVc4CV0/qbimtm0MdAAiS/wFwFIBCEgZub8zm+awg2QtgMwDi9ifvQQEQAPoEyTgA3y0mdLOIC5K81Sz+H9wpU+aG+FeBW407XgHrrxqQhLfOhRApv7cDbhiFpJQQQsAwUp1EElJKmKZ5WygyR4HrrT01NYVLly7BdV0sX74cWVlZuq1Sao6CQFL5Gw4ohD5mQyl1A4lUbqZpzrmpIaXU5y0tLayqqmJubi4DgQD9fj+zsrJYVlbGI0eOcHp6miSZSCT+dhGjlLopufnG0x7wrBmJRLBv3z60tLQsaI2NGzeivr4eRUVFekoBgG3bOHXqFFzXhWEY2qMAYJom1q5di9zcXG11z4MDAwO4cuWKvubVtecdy5YtQ15eHizLSvW8Z3mlFEdHR7lp0yYiWRcRAFesWMHi4mKWlZUxNzc35Vl6ejq/+OILkqTruiTJs2fPMhgMprSbfQSDQZaWlvKTTz6hNzZJbt269YYyACiE4P333z9HDkopSinpOA6Li4sJgKZpcunSpaytreXo6Kh2VywWY3NzM8PhsO44MzOTQ0NDusNz584xKyuLhmHQMIwFSR08eFD3XVpaSiEELctaUAYAGxoa9HSCZ7l3331Xk8/MzGRnZ2fKnJ29PsbGxnjfffdRCEEArK6u1u0uXLigSViWxbKyMlZWVrKyspJFRUX0+Xz6GQB++umnJKmNZxgGw+EwKyoquGvXLlZUVHD79u30+Xw0DINCCKanp/PChQvXPGDbNjdu3KgtVl9fT5J0HEeTTyQSVEoxHo+TJPv6+uj3+ymE4OLFizk0NESS/Pnnn3nw4EH6fD4GAgFevHgxZdGdPHmSGzZs0GTz8vI4MzPDhx9+WFv4gw8+mLN4W1tbGQgENEdvKhlCCAwPD2NgYABKKaxbtw7V1dVQSsHnS1bZhmHouG9ZFhKJBO69917s3LkTQghMTU3h+PHj+Oqrr1BSUgIpJfbt2wfHcTA5OQkpJVzXhZQSW7ZsQVNTEwKBAADgl19+QWdnJ4LBoF7ssVgMrutiZmYGruvCdV3s3r0bmzZtglIKQgiMj48nuQHAmTNndGzetm0bFi1aBCmlbnzx4kW0trYCSMZxKSWklHjooYeglML69euhlEJzczOi0Sj6+vqwevVqHXlmH4lEAgUFBSgoKND9d3d3Iy0tTSsQDAbh8/n0r8/nw59//olIJKIjVEZGBoCrpcQff/yhk8+SJUsAQFv/8uXLqKysxKlTp/DGG29g7969WL58OQAgHo+jtLQUVVVV6O/vx9NPP41HHnkEMzMzePHFF3XImw0hBEgiHA7jxIkTIIloNKo9AgDDw8M4ffo0bNuGz+dDNBpFXV0dRkdHYVkWhBB44IEHrimwZcsWPPnkk2htbcXExASmpqbQ0dGBL7/8EitXrkR5eTmuXLmCtWvX4qWXXkJ6ejoeffRR5Ofnw3EcXLp0Cbt27UJhYSE2bNiAvLw8RCIRpKWlpeSB2UpMT0/ra5/PpxU1TRNvvvkmDh8+DCklSMK27STZq9N3//79WL9+PaSUsEiiq6sLOTk5qK2txcTEBF555RX4/X7s2bMHRUVFEELgwIEDCAaDePzxx/Hdd9+hq6sLUkqEQiE0NTUhJycHSimMjY3Btm1t6dnwkpKUEj/++KO+v27dOvz000/62pv3sxW2LAuu66KqqgqHDh26lsxisRhDoRAB8IUXXuCRI0dYW1urV7/rujpJOY6jw2lHRweff/55ZmRkcNGiRbx8+bLOA15/gUCA/f39dF2XjuPoMqC9vT0lT/T39/Oxxx7TCaugoIB79uzhzp07KYSgaZoEwFdffVWHa6XUtTDa0NDAmpoavvXWW1y9ejUBcP/+/XSc+d9xNTQ0pCSW1157TT8bHh5mZmamzrpjY2Mpsl9//TVXrVql88COHTuolOKDDz6o+/voo490+6eeekorVl5eTsdx6LruNQVmd15TU0MATEtLIwAWFBTw7bff5jfffMPvv/+eR48eZUVFBQHQ7/cTAPPz8zk5OamtO1sBy7L4xBNPcO/evaypqeGOHTu0NQFw8eLF7O3tJUmWlJRQCEEhBBsaGiilpJSS58+f51133aXlDh06pGeGViCRSNB1XU5NTWmCXpad7/A6C4fDPHv2LL0+PAVCoRCFEAuWEqFQiO3t7dp4paWlcxKZbdskyXfeeUePGwgE2NPTo8fUHvBcEo/HeeDAAaanpy9YWFVXVzMSiZCktha5cDHn9/u5Zs0aPvfccxwcHExRvLi4mKZp0jAMvvfee5qLlJKu67K4uJiGYdCyLObn53N8fJxSSqZsaEjqjcaZM2fQ3NyM48ePY2RkBEop5OTkoLCwEBUVFdi2bRuAayWxFwbj8Th++OGHOVEESCaoNWvWYMWKFSmyJPHrr78iFosBAO6++25kZmZqWSEEotEozp07h0AggOnpaYTDYSxZsmT+Hdn1uyXHcWDbNgKBQErGvFl4ys63m/u7SOnBI9/T04PffvsN3d3dSCQSCAQCOHbsGD7//HNdRnz77bdobGzUSWZoaAiNjY34/fffIaVEJBJBY2MjBgcHIaVEIpFAe3s72traNHnPdrFYDPX19ejr64NSCrZt4+OPP0Z3dzeApFc/++wzdHV1QSmVsmVNUcCzTFtbG5555hm8//77OoF0dHRg1apVuqaxLAsTExPw+/0AgNbWVoyPj6O5uRmmaeLEiRPo7e1FU1MTTNPE+fPn0dnZiZ6eHvT29gKAnmZtbW0YGRlBXV0dlFIYGRnB4OAgWlpaEI1GYds2Xn/9dXz44YcwDCPFcymvVbwH5eXlCIVCKCwsBJBM9bt378bSpUt123A4jGXLlmmZkpISDA0NIT8/HwCwefNmTE5OIi8vDwCwcuVKFBYWQkqp71lWcvitW7fCdV1s374dpmkiOzsb99xzD7Kzs5GRkQHbtvHyyy8jOzt7zhT6Z77c9ebZ7ErSK6w8MJnFU2SUUroNr9Y887W5Hte3nU/2+msP/0wP3En4V4FbjX8VuNX4Ryjg/mWr2xdxA8BpJOv1v35Bf/tAIcl5wABwGMl/ve8UJTyOAsB/AdzZH3voT1aY/Nymk2T81vJaEHEmOT7rcf8fiMCaX8E5bwMAAAAASUVORK5CYII=">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="build" content="__BUILD_ID__">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
 <style>__STYLES__</style>
 </head>
 <body>
-<div id="app">
-  <input type="checkbox" id="navToggle">
-  <label class="nav-overlay" for="navToggle"></label>
-  <aside class="sidebar">
-    <div class="logo"><div class="logo-main">Hermann Greb</div><div class="logo-sub">Trader Lucrativo · Vendas</div></div>
-    <div class="sec">Dashboards</div>
-    <div class="nav-item active" data-page="geral"><span class="ic">◱</span> Visão Geral</div>
-    <div class="nav-item" data-page="meta"><span class="ic">◨</span> Meta Ads</div>
-    <div class="nav-item" data-page="otm"><span class="ic">◎</span> Otimização</div>
-    <div class="nav-item" data-page="rel"><span class="ic">▤</span> Insights de IA</div>
-    <div class="foot">Somente leitura · atualiza ~30 min<br><span id="buildFoot"></span></div>
-  </aside>
+<div class="wrap">
 
-  <div class="main-area">
-    <div class="topbar">
-      <label class="ham" for="navToggle" title="Menu">☰</label>
-      <div class="ptitle" id="ptitle">Visão Geral</div>
-      <div class="sep"></div>
-      <div class="period-picker" id="periodPicker">
-        <button class="btn period-btn" id="periodBtn" aria-haspopup="true" aria-expanded="false">
-          <span class="period-ic">🗓</span>
-          <span class="period-label" id="periodBtnLabel">Selecionar período</span>
-          <span class="period-caret">▾</span>
-        </button>
-        <div class="period-pop" id="periodPop" hidden>
-          <div class="pp-body">
-            <div class="pp-presets" id="ppPresets"></div>
-            <div class="pp-cals">
-              <div class="pp-cal" id="ppCalFrom"></div>
-              <div class="pp-cal" id="ppCalTo"></div>
-            </div>
-          </div>
-          <div class="pp-foot">
-            <div class="pp-range" id="ppRange"></div>
-            <div class="pp-actions">
-              <button class="btn" id="ppCancel">Cancelar</button>
-              <button class="btn primary" id="ppApply">Aplicar</button>
-            </div>
-          </div>
-        </div>
+  <div class="editband" id="editband">Funil de Venda Direta · Trader Lucrativo · Meta Ads</div>
+
+  <header class="top">
+    <div class="brand">
+      <svg class="blogo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stop-color="#12a874"/><stop offset="1" stop-color="#5fe3b0"/></linearGradient></defs>
+        <rect x="6" y="6" width="52" height="52" rx="13" fill="url(#lg)" opacity=".14"/>
+        <path d="M13 44 L26 30 L35 38 L52 19" fill="none" stroke="url(#lg)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="52" cy="19" r="4.6" fill="#e8b64a"/>
+        <path d="M44 18h9v9" fill="none" stroke="#e8b64a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <div class="logo"><span class="m">D</span><span class="p">TL</span><span class="i">· Vendas</span></div>
+        <div class="brand-tag">Trader Lucrativo · Hermann Greb · funil de venda direta</div>
       </div>
-      <button class="btn" id="clearBtn">Remover Filtros</button>
-      <button class="btn" id="themeBtn" title="Alternar tema claro/escuro">◐ Tema</button>
-      <div class="sep"></div>
-      <div class="tax-toggle on" id="taxToggle" title="Aplica o imposto de mídia paga (13,806%) sobre o gasto do Meta Ads e todos os custos derivados (CPM, CPC, CPA, ROAS)"><div class="toggle-track"><div class="toggle-thumb"></div></div><span class="toggle-label">Imposto Meta</span></div>
-      <div class="spacer"></div>
-      <div class="updated" id="updated"></div>
-      <button class="btn primary" id="refreshBtn"><span class="spin">↻</span> Atualizar Dados</button>
+    </div>
+    <div class="top-right">
+      <div class="updated">Atualizado <b id="updated">—</b><span class="live">● ao vivo</span></div>
+      <div class="periods" id="periods"></div>
+    </div>
+  </header>
+
+  <div class="coverage" id="coverage"></div>
+
+  <div class="funnel-bar" id="funnelBar"></div>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="geral">Visão Geral</button>
+    <button class="tab" data-tab="consolidado">📊 Consolidado</button>
+    <button class="tab" data-tab="meta"><span class="tdot" style="background:var(--meta)"></span>Meta Ads</button>
+    <button class="tab" data-tab="v2">⚡ Otimização</button>
+    <button class="tab" data-tab="ciclo">📉 Ciclo do Mês</button>
+    <button class="tab" data-tab="historico">📅 Histórico</button>
+  </nav>
+
+  <!-- ============ GERAL ============ -->
+  <section class="panel-tab" id="tab-geral">
+    <div class="quad" id="geralQuad"></div>
+
+    <div class="card goal-card" id="goalCard">
+      <div class="card-h">🎯 Meta de Investimento</div>
+      <div id="geralGoal"></div>
     </div>
 
-    <div class="page-content">
-      <div class="stale-banner" id="staleBanner" hidden></div>
-      <!-- ===================== PÁGINA 1: VISÃO GERAL ===================== -->
-      <div class="page active" id="page-geral">
-        <h2 class="sec-title">Funil de vendas &amp; evolução diária</h2>
-        <div class="grid funnel-grid">
-          <div class="card"><div class="funnel" id="geralFunnel"></div>
-            <p class="note">Tráfego direto: <b>Gasto → Impressões → Cliques → Views da página → Checkouts → Front (R$ 297) → Back → Faturamento total</b>. Só vendas da <b>Hotmart com UTM do Trader Lucrativo</b> (Meta Ads · campanhas DTL) — orgânico, bio, WhatsApp e sem UTM ficam fora. <b>Back</b> = upsell (DNA Expert 6m) + downsell (DNA Expert 3m) + Sala (evento de terça), tudo creditado ao anúncio que trouxe o <b>comprador do front</b>. <b>ROAS front</b> = só o produto de R$ 297 · <b>ROAS back</b> = o que o comprador gera depois · <b>ROAS total</b> = os dois. Etapas até o checkout vêm do Meta Ads.</p>
-          </div>
-          <div class="panel">
-            <div class="panel-chart"><h3>Evolução diária</h3><p class="hint">Vendas front (barras) · Gasto (linha vermelha) · Faturamento total (linha verde) · CPA (linha)</p><div class="chart-box"><canvas id="gCombo"></canvas></div></div>
-            <div class="tbl-wrap tbl-normal"><table class="dt" id="gDaily"></table></div>
-            <p class="note" style="padding:10px 15px 12px">Considera <b>só vendas com UTM do Trader Lucrativo</b> (Meta Ads · campanhas DTL; deduplicadas: a Hotmart grava APPROVED + COMPLETED da mesma compra) e o gasto total do Meta Ads. Orgânico, bio, WhatsApp e sem UTM ficam fora. Heatmap por coluna (Gasto · Vendas front · ROAS total) · último dia no topo · Data e Dia fixos, role para o lado para ver todas as colunas · clique numa data para filtrar (Ctrl = várias). Valores em R$.</p>
-          </div>
-        </div>
-
-        <h2 class="sec-title">KPIs secundários</h2>
-        <div class="kpis n2 k8" id="geralKpis2"></div>
-
-        <h2 class="sec-title">Sala Educacional · evento de terça (LTV) <span class="pill q" id="salaPill"></span></h2>
-        <div class="grid otm-pos-grid">
-          <div class="card" style="padding:0"><div style="padding:14px 15px 4px"><h3>Turmas por terça</h3><p class="hint" style="margin:0">Turma = quem comprou o front na semana (qua → ter) · conversão = quantos dessa turma já compraram a Sala · semana do evento = vendas da Sala de ter → seg</p></div><div class="tbl-wrap" style="max-height:340px;padding:0 0 10px"><table class="dt" id="gSala"></table></div></div>
-          <div class="card"><h3>Vendas da Sala por semana do evento</h3><p class="hint">Barras = vendas da Sala na semana do evento (ter → seg) · linha = conversão da turma (%)</p><div class="chart-box"><canvas id="gSalaChart"></canvas></div></div>
-        </div>
-        <p class="note">A Sala é vendida no <b>evento de toda terça</b>, então ela entra no <b>back</b> na data em que o comprador entrou no front (coorte) — o ROAS back/total de um período inclui a Sala que os compradores DAQUELE período compraram, mesmo numa terça seguinte. Turmas recentes ainda não passaram por todas as terças: a conversão delas sobe com o tempo.</p>
-
-        <h2 class="sec-title">Distribuição de vendas</h2>
-        <div class="row4">
-          <div class="card"><h3>Vendas por campanha</h3><p class="hint">Front · Top 10 · UTM do Trader Lucrativo</p><div class="chart-box chart-sm"><canvas id="gOrig"></canvas></div></div>
-          <div class="card"><h3>Vendas por produto (papel no funil)</h3><p class="hint">Front · Upsell · Downsell · LTV</p><div class="chart-box chart-sm"><canvas id="gProd"></canvas></div></div>
-          <div class="card"><h3>Vendas por plataforma</h3><p class="hint">Instagram / Facebook (Meta pago)</p><div class="chart-box chart-sm"><canvas id="gPlat"></canvas></div></div>
-          <div class="card"><h3>Vendas por posicionamento</h3><p class="hint">Top 10 · UTM com nome (desde 14/11)</p><div class="chart-box chart-sm"><canvas id="gPos"></canvas></div></div>
-        </div>
+    <div class="card ob-card">
+      <div class="card-h">🎁 Upsell, Downsell e Sala <span class="hint">faturamento extra de quem comprou o Trader Lucrativo · upsell e downsell (pós-compra) + Sala Educacional (evento de terça) · no período · imposto no Meta</span></div>
+      <div class="ob-stats" id="obStats"></div>
+      <div class="ob-break">
+        <div class="ob-break-h">Faturamento por item extra</div>
+        <div id="obBreak"></div>
       </div>
-
-      <!-- ===================== PÁGINA 2: META ADS ===================== -->
-      <div class="page" id="page-meta">
-        <h2 class="sec-title">Funil de tráfego pago (Meta Ads) &amp; combinação diária</h2>
-        <div class="grid funnel-grid">
-          <div class="card"><div class="funnel" id="metaFunnel"></div>
-            <p class="note">Só vendas com <b>UTM de Meta Ads</b> (upsell/downsell herdam o anúncio do comprador do front). Casamento venda × anúncio <b>exato</b> por Campanha · Conjunto · Anúncio (UTM com nome, desde 14/11). Vendas da UTM antiga (só ID) entram na campanha e aparecem como <b>“(não identificado)”</b> no conjunto/anúncio — ver aba <b>Otimização</b>.</p>
-          </div>
-          <div class="panel">
-            <div class="panel-chart"><h3>Combinação diária</h3><p class="hint">Vendas front (barras) · Gasto (linha vermelha) · Faturamento total (linha verde) · CPA (linha)</p><div class="chart-box"><canvas id="mCombo"></canvas></div></div>
-            <div class="tbl-wrap tbl-normal"><table class="dt" id="tDaily"></table></div>
-            <p class="note" style="padding:10px 15px 12px">Fonte: cruzamento Meta‑Ads × Hotmart (UTM). Heatmap por coluna (Gasto · Vendas front · ROAS total) · último dia no topo · Data e Dia fixos, role para o lado para ver todas as colunas · clique numa data para filtrar (Ctrl = várias). Valores em R$.</p>
-          </div>
-        </div>
-
-        <h2 class="sec-title">Indicadores por dia</h2>
-        <div class="ind-grid">
-          <div class="card"><h3>CPM e CTR por dia</h3><p class="hint">CPM (esq.) · CTR (%, dir.)</p><div class="chart-box"><canvas id="mIndCpmCtr"></canvas></div></div>
-          <div class="card"><h3>Connect Rate e Conv. da página por dia</h3><p class="hint">Connect = Views/Cliques · Conv. página = Checkouts/Views (%)</p><div class="chart-box"><canvas id="mIndConv"></canvas></div></div>
-          <div class="card"><h3>CPA e ROAS por dia</h3><p class="hint">CPA (esq.) · ROAS (dir.)</p><div class="chart-box"><canvas id="mIndCpa"></canvas></div></div>
-        </div>
-
-        <h2 class="sec-title">Anúncios · vendas · conversão · CPA</h2>
-        <div class="trio">
-          <div class="card"><h3>Vendas por anúncio</h3><p class="hint">Top 10 · Ad Name (identificados)</p><div class="chart-box chart-sm"><canvas id="mVendAd"></canvas></div></div>
-          <div class="card"><h3>Conversão do checkout</h3><p class="hint">Verde = checkout que virou venda · cinza = não converteu</p><div class="donut-wrap"><canvas id="mConvDonut"></canvas><div class="donut-center"><div class="dc-val" id="mConvPct">-</div><div class="dc-lbl">Conv. checkout</div></div></div></div>
-          <div class="card" style="padding:0"><div style="padding:14px 15px 4px"><h3>Compilado dos Anúncios</h3><p class="hint" style="margin:0">Menor CPA no topo · só anúncios com gasto e venda</p></div><div class="tbl-wrap" style="max-height:214px;padding:0 0 10px"><table class="dt" id="mTopCpa"></table></div></div>
-        </div>
-
-        <h2 class="sec-title">Hierarquia · Campanha → Conjunto → Anúncio</h2>
-        <div class="table-chart-pair">
-          <div class="thead-title">Campanhas</div>
-          <div class="tbl-wrap tbl-normal"><table class="dt" id="tCamp"></table></div>
-          <div class="pair-chart">
-            <div class="pc-title">Custo por venda (CPA), por campanha, por dia · clique numa linha ou na legenda para filtrar</div>
-            <div class="pc-canvas-wrap"><canvas id="chCamp"></canvas></div>
-            <div class="chart-legend" id="chCampLegend"></div>
-          </div>
-        </div>
-        <div class="table-chart-pair">
-          <div class="thead-title">Conjuntos (Ad Sets)</div>
-          <div class="tbl-wrap tbl-normal"><table class="dt" id="tAdset"></table></div>
-          <div class="pair-chart">
-            <div class="pc-title">Custo por venda (CPA), por conjunto, por dia · clique numa linha ou na legenda para filtrar</div>
-            <div class="pc-canvas-wrap"><canvas id="chAdset"></canvas></div>
-            <div class="chart-legend" id="chAdsetLegend"></div>
-          </div>
-        </div>
-        <div class="table-chart-pair">
-          <div class="thead-title">Anúncios</div>
-          <div class="tbl-wrap tbl-double"><table class="dt" id="tAd"></table></div>
-          <div class="pair-chart">
-            <div class="pc-title">Custo por venda (CPA), por anúncio, por dia · clique numa linha ou na legenda para filtrar</div>
-            <div class="pc-canvas-wrap"><canvas id="chAd"></canvas></div>
-            <div class="chart-legend" id="chAdLegend"></div>
-          </div>
-        </div>
-
-        <h2 class="sec-title">Vendas do período <span class="pill q" id="qCount"></span></h2>
-        <div class="card" style="padding:0">
-          <div class="tbl-wrap" style="max-height:360px"><table class="dt" id="tVendas"></table></div>
-          <p class="note" style="padding:10px 15px">Nome abreviado, e‑mail e telefone <b>mascarados</b> (página pública). A lista completa fica só na planilha.</p>
-        </div>
-      </div>
-
-      <!-- ===================== PÁGINA 3: OTIMIZAÇÃO ===================== -->
-      <div class="page" id="page-otm">
-        <div class="rel-head">
-          <div>
-            <h2 class="rel-title">Otimização · <span id="otmPeriodName">Período</span></h2>
-            <p class="rel-sub" id="otmPeriodRange"></p>
-          </div>
-          <div class="rel-legend">
-            <span class="rel-legend-lbl">Decisão:</span>
-            <span class="rel-chip c-green">Escalar</span>
-            <span class="rel-chip c-blue">Manter</span>
-            <span class="rel-chip c-yellow">Observar</span>
-            <span class="rel-chip c-red">Cortar</span>
-          </div>
-        </div>
-
-        <div class="rel-metas card">
-          <div class="rel-metas-head">
-            <div><b>Metas &amp; parâmetros da conta</b> <span class="hint">preencha → o CPA/ROAS das tabelas e a decisão (Escalar/Manter/Cortar/Observar) se ajustam na hora (fica salvo neste navegador).</span></div>
-            <button class="btn" data-metas-reset type="button">Restaurar padrão</button>
-          </div>
-          <div class="rel-metas-grid">
-            <label class="rel-meta"><span>Meta CPA front (R$)</span><input type="number" data-meta="cpa" min="0" step="1" inputmode="decimal" placeholder="não definida"></label>
-            <label class="rel-meta"><span>Meta ROAS total (x)</span><input type="number" data-meta="roas" min="0" step="0.1" inputmode="decimal" placeholder="não definida"></label>
-            <label class="rel-meta"><span>Volume mín. (vendas)</span><input type="number" data-meta="volMin" min="1" step="1"></label>
-            <label class="rel-meta"><span>N dias p/ corte</span><input type="number" data-meta="nDias" min="1" step="1"></label>
-          </div>
-          <p class="note" data-metas-note></p>
-        </div>
-
-        <h2 class="sec-title">Campanha → Conjunto → Anúncio <span class="pill q">vendas reais + rateio do gap</span> <span class="ot-selinfo" id="otmSelInfo"></span></h2>
-        <div class="card ot-card">
-          <div class="ot-head"><b>Campanhas</b><span>clique numa linha p/ filtrar conjuntos, anúncios e sinais · clique de novo p/ limpar · Ctrl = várias</span></div>
-          <div class="tbl-wrap ot-wrap"><table class="dt ot" id="oCampT"></table></div>
-        </div>
-        <div class="card ot-card">
-          <div class="ot-head"><b>Conjuntos</b><span>clique numa linha p/ filtrar os anúncios · clique de novo p/ limpar</span></div>
-          <div class="tbl-wrap ot-wrap"><table class="dt ot" id="oSetT"></table></div>
-        </div>
-        <div class="card ot-card">
-          <div class="ot-head"><b>Anúncios</b><span>cada linha = anúncio dentro do seu conjunto · clique p/ ver só os sinais dele</span></div>
-          <div class="tbl-wrap ot-wrap ot-tall"><table class="dt ot" id="oAdT"></table></div>
-        </div>
-        <p class="note"><b>Faturamento</b> = só o front (R$ 297). ROAS acumulado: <b>ROAS</b> (front) → <b>c/UP</b> (+ upsell DNA Expert 6m) → <b>c/UP+DOWN</b> (+ downsell DNA Expert 3m) → <b>c/SALA</b> (+ Sala de terça = total). Selo <span class="rp g">verde</span> ≥ meta ROAS (padrão 1,00 = empate, com imposto) · <span class="rp y">amarelo</span> ≥ 80% da meta · <span class="rp r">vermelho</span> abaixo · <span class="rp z">0,00</span> sem retorno. Vendas e faturamento = vendas da UTM + <b>rateio</b> das vendas sem anúncio identificado pelos checkouts do dia (estimativa). <b>Decisão</b> pelo CPA vs. meta do painel.</p>
-
-        <h2 class="sec-title">Sinais de otimização <span class="pill q" id="otmAlertCount"></span></h2>
-        <div class="otm-alerts" id="otmAlerts"></div>
-
-        <h2 class="sec-title">Gap de dados · Gerenciador do Meta × vendas reais (Hotmart)</h2>
-        <div class="kpis n2 k8" id="otmGapKpis"></div>
-        <div class="grid otm-gap-grid" style="margin-top:16px">
-          <div class="card"><h3>Vendas reais × Checkouts do Meta, por dia</h3><p class="hint">Barras = vendas da Hotmart por nível de rastreio · linha = checkouts iniciados (pixel do Meta)</p><div class="chart-box"><canvas id="oGapChart"></canvas></div></div>
-          <div class="card" style="padding:0"><div style="padding:14px 15px 4px"><h3>Vendas pagas sem anúncio identificado</h3><p class="hint" style="margin:0">UTM antiga (só ID) ou campanha fora da aba de Queries · busque o ID no Gerenciador</p></div><div class="tbl-wrap" style="max-height:300px;padding:0 0 10px"><table class="dt" id="oIds"></table></div></div>
-        </div>
-        <p class="note" id="otmGapNote"></p>
-
-        <h2 class="sec-title">Vendas por posicionamento &amp; plataforma <span class="pill q">só UTM</span></h2>
-        <div class="grid otm-pos-grid">
-          <div class="card" style="padding:0"><div class="tbl-wrap" style="max-height:320px"><table class="dt" id="oPos"></table></div></div>
-          <div class="card"><h3>Vendas por hora do dia</h3><p class="hint">Vendas pagas (Meta) · horário de Brasília</p><div class="chart-box chart-sm"><canvas id="oHour"></canvas></div></div>
-        </div>
-        <p class="note">O Gerenciador não traz o posicionamento na aba de Queries, então aqui não há gasto/CPA por posicionamento — só a contagem de vendas pela UTM (<code>t=</code>), que existe desde a UTM com nome (14/11).</p>
-      </div>
-
-      <!-- ===================== PÁGINA 4: INSIGHTS DE IA ===================== -->
-      <div class="page" id="page-rel">
-        <div class="rel-head">
-          <div>
-            <h2 class="rel-title">Relatório · <span id="relPeriodName">Período</span></h2>
-            <p class="rel-sub" id="relPeriodRange"></p>
-          </div>
-          <div class="rel-legend">
-            <span class="rel-legend-lbl">Status do anúncio:</span>
-            <span class="rel-chip c-green">Escalar</span>
-            <span class="rel-chip c-blue">Manter</span>
-            <span class="rel-chip c-yellow">Observar</span>
-            <span class="rel-chip c-red">Cortar</span>
-          </div>
-        </div>
-
-        <div class="rel-metas card">
-          <div class="rel-metas-head">
-            <div><b>Metas &amp; parâmetros da conta</b> <span class="hint">mesmas metas da aba Otimização (sincronizadas) — a coluna CPA e o status se ajustam na hora.</span></div>
-            <button class="btn" data-metas-reset type="button">Restaurar padrão</button>
-          </div>
-          <div class="rel-metas-grid">
-            <label class="rel-meta"><span>Meta CPA front (R$)</span><input type="number" data-meta="cpa" min="0" step="1" inputmode="decimal" placeholder="não definida"></label>
-            <label class="rel-meta"><span>Meta ROAS total (x)</span><input type="number" data-meta="roas" min="0" step="0.1" inputmode="decimal" placeholder="não definida"></label>
-            <label class="rel-meta"><span>Volume mín. (vendas)</span><input type="number" data-meta="volMin" min="1" step="1"></label>
-            <label class="rel-meta"><span>N dias p/ corte</span><input type="number" data-meta="nDias" min="1" step="1"></label>
-          </div>
-          <p class="note" data-metas-note></p>
-        </div>
-
-        <h2 class="sec-title">Funil de vendas &amp; evolução diária</h2>
-        <div class="grid funnel-grid">
-          <div class="card"><div class="funnel" id="relFunnel"></div>
-            <p class="note">Tráfego direto: <b>Gasto → … → Checkouts → Front → Back → Faturamento total</b>. Back (upsell + downsell + Sala) atribuído ao anúncio do comprador do front · ROAS front / back / total.</p>
-          </div>
-          <div class="panel">
-            <div class="panel-chart"><h3>Evolução diária</h3><p class="hint">Vendas front (barras) · Gasto (linha vermelha) · Faturamento total (linha verde) · CPA (linha)</p><div class="chart-box"><canvas id="rCombo"></canvas></div></div>
-            <div class="tbl-wrap tbl-normal"><table class="dt" id="rDaily"></table></div>
-            <p class="note" style="padding:10px 15px 12px">Considera <b>só vendas com UTM do Trader Lucrativo</b> e o gasto total do Meta Ads. Heatmap por coluna (Gasto · Vendas front · ROAS total) · último dia no topo · Data e Dia fixos, role para o lado para ver todas as colunas · clique numa data para filtrar (Ctrl = várias). Valores em R$.</p>
-          </div>
-        </div>
-
-        <h2 class="sec-title">KPIs secundários</h2>
-        <div class="kpis n2 k8" id="relKpis2"></div>
-
-        <h2 class="sec-title">Distribuição de vendas</h2>
-        <div class="row4">
-          <div class="card"><h3>Vendas por campanha</h3><p class="hint">Front · Top 10 · UTM do Trader Lucrativo</p><div class="chart-box chart-sm"><canvas id="rOrig"></canvas></div></div>
-          <div class="card"><h3>Vendas por produto (papel no funil)</h3><p class="hint">Front · Upsell · Downsell · LTV</p><div class="chart-box chart-sm"><canvas id="rProd"></canvas></div></div>
-          <div class="card"><h3>Vendas por plataforma</h3><p class="hint">Instagram / Facebook (Meta pago)</p><div class="chart-box chart-sm"><canvas id="rPlat"></canvas></div></div>
-          <div class="card"><h3>Vendas por posicionamento</h3><p class="hint">Top 10 · UTM com nome (desde 14/11)</p><div class="chart-box chart-sm"><canvas id="rPos"></canvas></div></div>
-        </div>
-
-        <h2 class="sec-title">Top Anúncios <span class="pill q" id="relTopCount"></span></h2>
-        <div class="card" style="padding:0">
-          <div class="tbl-wrap"><table class="dt rel-adt" id="relTop"></table></div>
-          <p class="note" style="padding:10px 15px">Ranqueados por <b>vendas estimadas</b> (UTM + rateio do gap) e, no empate, menor <b>CPA</b> — anúncios com amostra relevante primeiro. Colunas <b>ROAS front / back / total</b> mostram quem traz mais back. Status vs. meta de CPA do front (padrão = CPA de equilíbrio: front + upsell + downsell por comprador, sem a Sala, que ainda está maturando): <b>Escalar</b> (dentro da meta) · <b>Manter</b> (até +30% ou meta não definida) · <b>Cortar</b> (acima do teto, ou gastou o teto sem vender) · <b>Observar</b> (sem amostra relevante ainda). Rolagem lateral dentro da tabela.</p>
-        </div>
-
-        <h2 class="sec-title">Insights de Tráfego</h2>
-        <div class="rel-brief" id="relBrief"></div>
-        <p class="note" id="relBriefStamp"></p>
-      </div>
-
-      <div class="foot">Atualizado automaticamente a cada ~30 min via GitHub Actions + cron‑job.org. Somente leitura das planilhas. <span id="buildFoot2"></span></div>
     </div>
-  </div>
+
+    <div class="card ob-card">
+      <div class="card-h">📈 Upsell, Downsell e Sala — por dia <span class="hint">nº de vendas/dia + conversão diária · upsell e Sala = ÷ vendas do front · downsell = ÷ quem recusou o upsell · Sala na data de entrada do comprador · no período</span></div>
+      <div class="ob-stats" id="obupStats"></div>
+      <div id="obupChart" style="margin:6px 0 10px"></div>
+      <div class="table-scroll"><table class="tbl" id="obupDaily"></table></div>
+    </div>
+
+    <div class="row-2">
+      <div class="card">
+        <div class="card-h">Participação por campanha <span class="hint">top 6 · no período</span></div>
+        <div id="geralSplit"></div>
+      </div>
+      <div class="card">
+        <div class="card-h">Comparativo por campanha <span class="hint">imposto Meta incluso · ROAS front e total</span></div>
+        <div class="table-scroll"><table class="tbl" id="geralCmp"></table></div>
+      </div>
+    </div>
+    <div class="card" id="geralDailyCard">
+      <div class="card-h">Visão Diária <span class="hint">mais recente no topo · ROAS/CAC coloridos · <b>ROAS front</b> = só o Trader Lucrativo · <b>ROAS total</b> = + upsell, downsell e Sala · <b>Connect</b> = LPV ÷ clique · <b>Conv. pág.</b> = venda ÷ clique · <b>Tx Chk</b> = checkout ÷ LPV · <b>Tx Compra</b> = venda ÷ checkout · imposto no Meta</span></div>
+      <div class="table-scroll"><table class="tbl" id="geralDaily"></table></div>
+    </div>
+    <div class="card">
+      <div class="card-h">🎓 Sala Educacional · turmas por terça <span class="hint">turma = quem comprou o front de qua → ter · conversão = quantos dessa turma já compraram a Sala · semana do evento = vendas da Sala de ter → seg · turmas recentes ainda maturam</span></div>
+      <div class="table-scroll"><table class="tbl" id="salaTbl"></table></div>
+    </div>
+  </section>
+
+  <!-- ============ META ============ -->
+  <section class="panel-tab hidden" id="tab-meta">
+    <div class="funil-grid">
+      <div class="kpi-col" id="m-kpi"></div>
+      <div class="card" style="margin-bottom:0">
+        <div class="card-h">Funil de venda <span class="hint">Meta Ads · imposto incluso · seta = vs. período anterior</span></div>
+        <div id="m-funnel"></div>
+      </div>
+    </div>
+
+    <div class="card ob-card">
+      <div class="card-h">🎁 Upsell, Downsell e Sala — Meta <span class="hint">faturamento extra de quem comprou o front · imposto incluso</span></div>
+      <div class="ob-stats" id="m-obStats"></div>
+      <div class="ob-break"><div class="ob-break-h">Faturamento por item extra</div><div id="m-obBreak"></div></div>
+    </div>
+
+    <div class="chart-col" style="margin-bottom:16px">
+      <div class="row-2">
+        <div class="card"><div class="card-h">Vendas × Faturamento por dia</div><div id="m-chartSales"></div></div>
+        <div class="card"><div class="card-h">Investimento × ROAS por dia <span class="hint">barras = gasto c/ imposto · linha = ROAS</span></div><div id="m-chartRoas"></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">💡 Insights — acelerar &amp; pausar <span class="hint">campanhas e anúncios que puxam ou derrubam o retorno no período</span></div>
+      <div class="ins-grid" id="m-insights"></div>
+    </div>
+    <div class="card">
+      <div class="card-h">Visão diária <span class="hint">CAC e ROAS coloridos · Tx Chk (checkout ÷ LPV) e Tx Compra (venda ÷ checkout) do funil VSL</span></div>
+      <div class="table-scroll"><table class="tbl" id="m-daily"></table></div>
+    </div>
+    <div class="card">
+      <div class="card-h">Otimização — Campanha › Conjunto › Anúncio
+        <span class="hint">métricas de funil por criativo (CTR · CPM · CPC · CAC · ROAS front/total · take rate do upsell) · clique numa <b>campanha</b> p/ abrir os conjuntos e num <b>conjunto</b> p/ ver os anúncios · ordene por qualquer coluna</span></div>
+      <div class="tree-legend" id="m-treeLegend"></div>
+      <div class="table-scroll"><table class="tbl tree" id="m-tree"></table></div>
+    </div>
+  </section>
+
+  <!-- ============ CONSOLIDADO ============ -->
+  <section class="panel-tab hidden" id="tab-consolidado">
+    <div class="cons-head"><div class="cons-title">Funil consolidado <span>Trader Lucrativo · Meta Ads · no período selecionado</span></div></div>
+    <div class="cons-funnel" id="consFunnel"></div>
+    <div class="cons-results" id="consResults"></div>
+  </section>
+
+  <!-- ============ OTIMIZAÇÃO V2 (100% filtrável) ============ -->
+  <section class="panel-tab hidden" id="tab-v2">
+    <div id="v2Wrap">
+      <div class="v2bar">
+        <div class="v2filters" id="v2Filters"></div>
+        <div class="v2crumbwrap"><span class="v2crumb-lab">Filtro ativo:</span> <span id="v2Crumb"></span></div>
+      </div>
+      <div class="funil-grid">
+        <div class="kpi-col" id="v2Kpi"></div>
+        <div class="chart-col">
+          <div class="card"><div class="card-h">Combinação diária <span class="hint">barras = investimento + faturamento do front · linha dourada = ROAS front · reage 100% ao item filtrado · inclui hoje</span></div><div id="v2Daily"></div></div>
+        </div>
+      </div>
+      <div id="v2TCamp"></div>
+      <div class="card"><div class="card-h">Evolução diária · por campanha <span class="hint">métrica no seletor <b>Linhas</b> acima (ROAS · Vendas · Faturamento) · top 8 por gasto · clique na legenda p/ filtrar · hover mostra todas as métricas do dia · inclui hoje</span></div><div id="v2LinesCamp"></div></div>
+      <div id="v2TAdset"></div>
+      <div class="card"><div class="card-h">Evolução diária · por conjunto/grupo <span class="hint">métrica no seletor <b>Linhas</b> acima · top 8 por gasto · clique na legenda p/ filtrar · hover mostra todas as métricas do dia</span></div><div id="v2LinesAdset"></div></div>
+      <div id="v2TAd"></div>
+      <div class="card"><div class="card-h">Evolução diária · por anúncio <span class="hint">métrica no seletor <b>Linhas</b> acima · top 8 por gasto · clique na legenda p/ filtrar · hover mostra todas as métricas do dia</span></div><div id="v2LinesAd"></div></div>
+      <div class="card"><div class="card-h">Visão Diária <span class="hint">reage ao item selecionado acima · dia a dia · ROAS front e total (c/ upsell, downsell e Sala do próprio item) · Connect/Conv.pág/Tx Chk/Tx Compra do funil</span></div><div class="table-scroll"><table class="tbl" id="v2DailyTbl"></table></div></div>
+    </div>
+  </section>
+
+  <!-- ============ CICLO DO MÊS ============ -->
+  <section class="panel-tab hidden" id="tab-ciclo">
+    <div class="hist-head">
+      <div class="hist-title">📉 Ciclo do mês — quando o ROAS cai <span class="hint" style="font-weight:500;text-transform:none;letter-spacing:0">soma de todos os meses por dia do mês (1→31) · ROAS total (front + upsell + downsell + Sala) · exclui o dia de hoje (parcial)</span></div>
+    </div>
+    <div class="card"><div id="cicloVerdict"></div></div>
+    <div class="card"><div class="card-h">ROAS e vendas por dia do mês <span class="hint">linha dourada = ROAS médio · barras = vendas/dia · tracejado verde = média dos dias 1-20 · tracejado vermelho = onde começa a cair</span></div><div id="cicloChart"></div></div>
+    <div class="card"><div class="card-h">Consistência mês a mês <span class="hint">ROAS por dia do mês em cada mês · verde = alto, vermelho = baixo · veja o fim do mês esfriar (colunas da direita) todo mês</span></div><div class="table-scroll" id="cicloHeat"></div></div>
+    <div class="card"><div class="card-h">Fases do mês <span class="hint">início · meio · fim</span></div><div class="table-scroll"><table class="tbl" id="cicloTable"></table></div></div>
+  </section>
+
+  <!-- ============ HISTÓRICO ============ -->
+  <section class="panel-tab hidden" id="tab-historico">
+    <div class="hist-head">
+      <div class="hist-title">📅 Histórico por dia da semana <span class="hint" style="font-weight:500;text-transform:none;letter-spacing:0">atualiza a cada 30 min · vendas = front (Trader Lucrativo) · ROAS total (front + upsell + downsell + Sala) · exclui o dia de hoje (parcial)</span></div>
+      <div class="hist-win" id="histWin"></div>
+    </div>
+    <div class="card"><div id="histVerdict"></div></div>
+    <div class="row-2">
+      <div class="card"><div class="card-h">🔥 Ranking recente <span class="hint" id="histRecentLbl"></span></div><div id="histRankRecent"></div></div>
+      <div class="card"><div class="card-h">📚 Ranking histórico <span class="hint">todo o período · seta = posição vs. histórico</span></div><div id="histRankAll"></div></div>
+    </div>
+    <div class="card"><div class="card-h">Evolução mês a mês <span class="hint">vendas/dia por dia da semana · quanto mais verde, mais vende · veja se o padrão muda ao longo do tempo</span></div><div class="table-scroll" id="histHeat"></div></div>
+    <div class="card"><div class="card-h">Detalhe por dia da semana <span class="hint">recente (janela escolhida) vs. histórico completo</span></div><div class="table-scroll"><table class="tbl" id="histTable"></table></div></div>
+  </section>
+
+  <footer class="foot">
+    <span>Trader Lucrativo · dados agregados, somente leitura · imposto Meta ×<b id="taxf">1,1381</b> incluso no investimento e nas métricas · faturamento = valor da venda na Hotmart · só vendas com UTM do Trader Lucrativo (campanhas DTL no Meta) · upsell, downsell e Sala creditados ao anúncio que trouxe o comprador · build <span id="buildId"></span></span>
+  </footer>
 </div>
 
 <script id="payload" type="application/json">__DATA_JSON__</script>

@@ -844,6 +844,127 @@ def process(vendas_rows, meta_rows):
 
 
 # --------------------------------------------------------------------------- #
+# Formato do front-end (layout "MPI · Vendas"): dados AGREGADOS por dia e por
+# dia × campanha × conjunto × anúncio, + itens pós-compra (upsell/downsell/Sala).
+# Só vendas com UTM do Trader Lucrativo (src='meta'). Upsell/downsell/Sala vêm
+# com o anúncio do COMPRADOR do front (build.process), então o ROAS c/Up, c/Down
+# e c/Sala é REAL por campanha/conjunto/anúncio (não rateado).
+# --------------------------------------------------------------------------- #
+SEM = "SEM_RASTREIO"
+NI_LABEL = "(não identificado)"
+
+
+def to_front(data):
+    b = data["build"]
+    tax = b["tax_factor"]
+    names, nidx = [], {}
+
+    def ni(s):
+        s = s if (s and s != NI_LABEL) else SEM
+        if s not in nidx:
+            nidx[s] = len(names)
+            names.append(s)
+        return nidx[s]
+
+    grain, daily, ob = {}, {}, {}
+
+    def g(d, c, s, a):
+        k = (d, ni(c), ni(s), ni(a))
+        if k not in grain:
+            grain[k] = {"d": d, "c": k[1], "s": k[2], "a": k[3], "sp": 0.0, "spr": 0.0, "im": 0, "ck": 0, "lp": 0,
+                        "chk": 0, "vn": 0, "rv": 0.0, "gr": 0.0, "up": 0.0, "upn": 0, "dn": 0.0, "dnn": 0,
+                        "sl": 0.0, "sln": 0}
+        return grain[k]
+
+    def dd(d):
+        if d not in daily:
+            daily[d] = {"date": d, "spendRaw": 0.0, "spend": 0.0, "impr": 0, "clicks": 0, "lpv": 0, "checkout": 0,
+                        "sales": 0, "rev": 0.0, "gross": 0.0}
+        return daily[d]
+
+    for m in data["meta"]:
+        if not m["d"]:
+            continue
+        r = g(m["d"], m["camp"], m["adset"], m["ad"])
+        r["spr"] += m["sp"]; r["sp"] += m["sp"] * tax; r["im"] += m["im"]; r["ck"] += m["cl"]
+        r["lp"] += m["lpv"]; r["chk"] += m["ic"]
+        x = dd(m["d"])
+        x["spendRaw"] += m["sp"]; x["spend"] += m["sp"] * tax; x["impr"] += m["im"]; x["clicks"] += m["cl"]
+        x["lpv"] += m["lpv"]; x["checkout"] += m["ic"]
+
+    paid = [s for s in data["sales"] if not s["rf"] and s["src"] == "meta"]
+    for s in paid:
+        r = g(s["d"], s["camp"], s["adset"], s["ad"])
+        if s["role"] == "front":
+            r["vn"] += 1; r["rv"] += s["v"]; r["gr"] += s["v"]
+            x = dd(s["d"]); x["sales"] += 1; x["rev"] += s["v"]; x["gross"] += s["v"]
+            continue
+        key, fr, fn = {"up": ("up", "up", "upn"), "down": ("down", "dn", "dnn"), "ltv": ("sala", "sl", "sln")}[s["role"]]
+        r[fr] += s["v"]; r[fn] += 1
+        o = ob.setdefault((s["d"], key), {"d": s["d"], "k": key, "s": 0, "r": 0.0, "g": 0.0, "src": "m"})
+        o["s"] += 1; o["r"] += s["v"]; o["g"] += s["v"]
+
+    def rnd(o):
+        return {k: (round(v, 2) if isinstance(v, float) else v) for k, v in o.items()}
+
+    days = sorted(daily)
+    meta_days = sorted(d for d, x in daily.items() if x["spend"] > 0)
+    sale_days = sorted(d for d, x in daily.items() if x["sales"] > 0)
+    tot = {k: 0 for k in ("spendRaw", "spend", "impr", "clicks", "lpv", "checkout", "sales", "rev", "gross")}
+    for x in daily.values():
+        for k in tot:
+            tot[k] += x[k]
+    tot["salesAttr"] = sum(1 for s in paid if s["role"] == "front" and s["lvl"] == "ad")
+
+    # turmas da Sala (evento de TERÇA): turma da terça T = compradores do front de qua(T-6)..ter(T)
+    def tue_on_or_after(d):
+        dt = datetime.strptime(d, "%Y-%m-%d"); return (dt + timedelta(days=(1 - dt.weekday()) % 7)).strftime("%Y-%m-%d")
+
+    def tue_on_or_before(d):
+        dt = datetime.strptime(d, "%Y-%m-%d"); return (dt - timedelta(days=(dt.weekday() - 1) % 7)).strftime("%Y-%m-%d")
+
+    first_front = {}
+    for s in paid:
+        if s["role"] == "front" and (s["b"] not in first_front or s["d"] < first_front[s["b"]]):
+            first_front[s["b"]] = s["d"]
+    weeks = {}
+
+    def w(T):
+        return weeks.setdefault(T, {"T": T, "novos": 0, "conv": set(), "fatTurma": 0.0, "ev": 0, "fatEv": 0.0})
+    for d in first_front.values():
+        w(tue_on_or_after(d))["novos"] += 1
+    for s in paid:
+        if s["role"] != "ltv":
+            continue
+        if s["via"] == "comprador" and s["b"] in first_front:
+            x = w(tue_on_or_after(first_front[s["b"]])); x["conv"].add(s["b"]); x["fatTurma"] += s["v"]
+        e = w(tue_on_or_before(s.get("dp") or s["d"])); e["ev"] += 1; e["fatEv"] += s["v"]
+    sala_weeks = [rnd({**x, "conv": len(x["conv"])}) for x in sorted(weeks.values(), key=lambda x: x["T"])]
+
+    out_front = Counter(s["src"] for s in data["sales"] if not s["rf"] and s["role"] == "front" and s["src"] != "meta")
+    gen = datetime.now(BRT)
+    return {
+        "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generatedAtBR": gen.strftime("%d/%m/%Y %H:%M"),
+        "buildId": b["build_id"],
+        "taxMultiplier": tax,
+        "product": MAIN_PRODUCT_SHORT,
+        "meta": {"dateMin": meta_days[0] if meta_days else (days[0] if days else None),
+                 "dateMax": days[-1] if days else None,
+                 "metaDateMax": b.get("meta_date_max"),
+                 "salesDateMin": sale_days[0] if sale_days else None,
+                 "salesDateMax": sale_days[-1] if sale_days else None,
+                 "totals": rnd(tot), "names": names,
+                 "daily": [rnd(daily[d]) for d in days],
+                 "grain": [rnd(x) for x in sorted(grain.values(), key=lambda x: (x["d"], x["c"], x["s"], x["a"]))]},
+        "google": {"daily": [], "grain": [], "names": [], "totals": {}},
+        "ob": {"daily": [rnd(o) for o in sorted(ob.values(), key=lambda o: (o["d"], o["k"]))]},
+        "extra": {"today": b["today"], "salaWeeks": sala_weeks, "outsideFront": dict(out_front),
+                  "campIdMap": b.get("camp_id_map", {}), "rastreio": b.get("rastreio", {})},
+    }
+
+
+# --------------------------------------------------------------------------- #
 # Insights de Tráfego (aba Insights de IA)
 # --------------------------------------------------------------------------- #
 def load_briefings(path: str) -> dict:
@@ -870,7 +991,7 @@ def render(data, template_path):
     with open(template_path, "r", encoding="utf-8") as f:
         tpl = f.read()
     styles = readf("identidade-visual.css") + "\n" + readf("estilos.css")
-    payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    payload = json.dumps(to_front(data), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     tpl = tpl.replace("__STYLES__", styles)
     tpl = tpl.replace("__APP_JS__", readf("app.js"))
     tpl = tpl.replace("__DATA_JSON__", payload)
