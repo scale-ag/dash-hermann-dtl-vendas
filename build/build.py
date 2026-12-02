@@ -61,12 +61,21 @@ from datetime import datetime, timezone, timedelta
 # Meta Ads — "QUERIES TDL META", aba "QUERIES META TRADER LUCRATIVO".
 SPREADSHEET_ID_META = "1i2qU4Xwfy3M1bpThUyh7A8C4e5dGrbILPss_okqq-7E"
 GID_META = "0"
+# Abas do Meta Ads SOMADAS (uma por conta de anúncio/BM). Em 24/11/2026 a conta original caiu: a aba
+# original (gid 0) ficou congelada com o histórico até 23/11 e as contas novas entraram em abas próprias,
+# lidas pelo NOME (gviz). A ordem das colunas pode variar entre abas (o build acha pelo nome do cabeçalho).
+# Proteção: aba que repete ≥50% das linhas de outra já lida é IGNORADA (evita gasto em dobro).
+META_TABS = [
+    {"gid": GID_META, "label": "conta original (até 23/11)", "required": True},
+    {"sheet": "BM1", "label": "BM1"},
+    {"sheet": "BM2", "label": "BM2"},
+]
 # Vendas — "Base [Applications] [UTMs]", aba "hotmart".
 SPREADSHEET_ID_VENDAS = "1_Er3ILbAY4ntIWL6Dxw_bvqDSqDfl36yAquz_RkbBOE"
 GID_VENDAS = "1313255428"
 SHEET_NAME_VENDAS = "hotmart"   # fallback (gviz por NOME) se o gid nao trouxer as colunas de venda
 EXPORT_URL = "https://docs.google.com/spreadsheets/d/{sid}/export?format=csv&gid={gid}"
-GVIZ_URL = "https://docs.google.com/spreadsheets/d/{sid}/gviz/tq?tqx=out:csv&sheet={sheet}"
+GVIZ_URL = "https://docs.google.com/spreadsheets/d/{sid}/gviz/tq?tqx=out:csv&headers=1&sheet={sheet}"
 
 # Identificação do cliente/conta (textos da página).
 CLIENT_NAME = "Hermann Greb"
@@ -458,28 +467,83 @@ def product_short(p: str) -> str:
 # --------------------------------------------------------------------------- #
 # Processamento -> registros brutos
 # --------------------------------------------------------------------------- #
+META_ALIASES = {
+    "day": ["day", "data", "date"], "campaign": ["campaign name", "campanha"],
+    "adset": ["ad set name", "adset name", "conjunto"], "ad": ["ad name", "anuncio"],
+    "spent": ["amount spent", "valor gasto", "gasto", "spend"], "impr": ["impressions", "impressoes"],
+    "clicks": ["link clicks", "cliques no link"], "lpv": ["landing page views", "visualizacoes da pagina"],
+    "ic": ["checkouts initiated", "initiate checkout", "finalizacoes de compra iniciadas"],
+    "reach": ["reach", "alcance"],
+    # opcionais — se a query ganhar estas colunas o casamento por ID fica completo
+    "camp_id": ["campaign id", "id da campanha"], "adset_id": ["ad set id", "adset id", "id do conjunto"],
+    "ad_id": ["ad id", "id do anuncio"],
+}
+META_POS_FALLBACK = {"day": 0, "campaign": 1, "adset": 2, "ad": 3, "spent": 4, "impr": 5, "clicks": 6,
+                     "lpv": 7, "ic": 8, "reach": 9}
+META_CANON = [("day", "Day"), ("campaign", "Campaign Name"), ("adset", "Ad Set Name"), ("ad", "Ad Name"),
+              ("spent", "Amount Spent"), ("impr", "Impressions"), ("clicks", "Link Clicks"),
+              ("lpv", "Landing Page Views"), ("ic", "Checkouts Initiated"), ("reach", "Reach"),
+              ("camp_id", "Campaign ID"), ("adset_id", "Ad Set ID"), ("ad_id", "Ad ID")]
+
+
+def meta_index(header, positional=False):
+    idx = header_index(header, META_ALIASES, META_POS_FALLBACK if positional else {})
+    # IDs só valem se o cabeçalho tiver a palavra "id" (o "contém" não pode casar "ad id" com outra coluna)
+    for k in ("camp_id", "adset_id", "ad_id"):
+        i = idx.get(k)
+        if i is None or i >= len(header) or "id" not in norm(header[i]).split():
+            idx[k] = None
+    return idx
+
+
+def merge_meta_tabs(tabs):
+    """tabs = [(label, rows, required)] -> rows num cabeçalho canônico (soma das abas).
+    Cada aba é mapeada pelo NOME das colunas (a ordem pode variar). Aba sem Day/Campaign/Amount Spent
+    é ignorada (ou erro, se obrigatória); aba que repete ≥50% das linhas de outra já lida é ignorada."""
+    out = [[c for _, c in META_CANON]]
+    seen: set = set()
+    for label, rows, required in tabs:
+        if not rows:
+            msg = f"[meta] aba '{label}' vazia"
+            if required:
+                raise SystemExit("ERRO: " + msg)
+            print("  " + msg + " — ignorada", file=sys.stderr)
+            continue
+        idx = meta_index(rows[0], positional=required)
+        missing = [k for k in ("day", "campaign", "spent") if idx.get(k) is None]
+        if missing:
+            msg = f"[meta] aba '{label}' sem as colunas {missing} (cabeçalho: {rows[0][:12]})"
+            if required:
+                raise SystemExit("ERRO: " + msg)
+            print("  " + msg + " — ignorada", file=sys.stderr)
+            continue
+        canon_rows, sigs = [], set()
+        for row in rows[1:]:
+            if not any((c or "").strip() for c in row):
+                continue
+            r = [cell(row, idx.get(k)) for k, _ in META_CANON]
+            canon_rows.append(r)
+            sp = to_float(r[4])
+            if sp > 0:
+                sigs.add((parse_date(r[0]), nkey(r[1]), nkey(r[2]), nkey(r[3]), round(sp, 2)))
+        overlap = len(sigs & seen) / len(sigs) if sigs else 0.0
+        if overlap >= 0.5 and not required:
+            print(f"  [meta] aba '{label}' repete {overlap:.0%} das linhas de outra aba — IGNORADA "
+                  f"(evita gasto em dobro)", file=sys.stderr)
+            continue
+        seen |= sigs
+        out.extend(canon_rows)
+        gasto = sum(to_float(r[4]) for r in canon_rows)
+        dias = sorted(d for d in (parse_date(r[0]) for r in canon_rows) if d)
+        print(f"  [meta] aba '{label}': {len(canon_rows)} linhas · gasto R$ {gasto:,.2f} · "
+              f"{dias[0] if dias else '-'} → {dias[-1] if dias else '-'}", file=sys.stderr)
+    return out
+
+
 def process(vendas_rows, meta_rows):
     # ---- Meta Ads (Queries) ----
     mheader = meta_rows[0] if meta_rows else []
-    midx = header_index(
-        mheader,
-        {"day": ["day", "data", "date"], "campaign": ["campaign name", "campanha"],
-         "adset": ["ad set name", "adset name", "conjunto"], "ad": ["ad name", "anuncio"],
-         "spent": ["amount spent", "valor gasto", "gasto", "spend"], "impr": ["impressions", "impressoes"],
-         "clicks": ["link clicks", "cliques no link"], "lpv": ["landing page views", "visualizacoes da pagina"],
-         "ic": ["checkouts initiated", "initiate checkout", "finalizacoes de compra iniciadas"],
-         "reach": ["reach", "alcance"],
-         # opcionais — se a query ganhar estas colunas o casamento por ID fica completo
-         "camp_id": ["campaign id", "id da campanha"], "adset_id": ["ad set id", "adset id", "id do conjunto"],
-         "ad_id": ["ad id", "id do anuncio"]},
-        {"day": 0, "campaign": 1, "adset": 2, "ad": 3, "spent": 4, "impr": 5, "clicks": 6, "lpv": 7, "ic": 8, "reach": 9},
-    )
-    # header_index cai no "contém": "ad id" casaria com "ad set id"/"campaign id"? (não — só se exato falhar
-    # e o alias estiver contido). Garante que IDs só valem se o cabeçalho tiver "id".
-    for k in ("camp_id", "adset_id", "ad_id"):
-        i = midx.get(k)
-        if i is None or i >= len(mheader) or "id" not in norm(mheader[i]).split():
-            midx[k] = None
+    midx = meta_index(mheader, positional=True)
     print(f"  [meta] colunas mapeadas: {midx}", file=sys.stderr)
 
     meta = []
@@ -830,14 +894,32 @@ def load_vendas(local: str | None) -> list[list[str]]:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--vendas-file", help="CSV local da aba hotmart (vendas)")
-    ap.add_argument("--meta-file", help="CSV local da aba de Queries (Meta Ads)")
+    ap.add_argument("--meta-file", action="append",
+                    help="CSV local de uma aba de Queries (Meta Ads); repita p/ somar várias abas")
     ap.add_argument("--template", default="build/template.html")
     ap.add_argument("--out", default="dist/index.html")
     args = ap.parse_args()
 
     vendas_rows = load_vendas(args.vendas_file)
-    meta_rows = read_csv_file(args.meta_file) if args.meta_file else \
-        fetch_csv(EXPORT_URL.format(sid=SPREADSHEET_ID_META, gid=GID_META))
+    if args.meta_file:
+        tabs = [(os.path.basename(f), read_csv_file(f), i == 0) for i, f in enumerate(args.meta_file)]
+    else:
+        tabs = []
+        for tab in META_TABS:
+            req = bool(tab.get("required"))
+            try:
+                if "gid" in tab:
+                    rows = fetch_csv(EXPORT_URL.format(sid=SPREADSHEET_ID_META, gid=tab["gid"]))
+                else:
+                    rows = fetch_csv(GVIZ_URL.format(sid=SPREADSHEET_ID_META,
+                                                     sheet=urllib.parse.quote(tab["sheet"])))
+            except Exception as exc:   # aba extra fora do ar não derruba o build
+                if req:
+                    raise
+                print(f"  [meta] aba '{tab['label']}' não carregou ({exc!r}) — ignorada", file=sys.stderr)
+                continue
+            tabs.append((tab["label"], rows, req))
+    meta_rows = merge_meta_tabs(tabs)
 
     data = process(vendas_rows, meta_rows)
     briefings_path = os.path.join(os.path.dirname(os.path.abspath(args.template)), "relatorios.json")

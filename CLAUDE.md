@@ -9,8 +9,12 @@
 - **Funil:** tráfego direto (Meta Ads → página de vendas → checkout Hotmart). Campanhas com prefixo **`DTL`**.
 - **Modelo:** mesmo layout/engine de `scale-ag/dash-giaco-sdc-form7`, adaptado a VENDAS + aba **Otimização**.
   Abas: **Visão Geral · Meta Ads · Otimização · Insights de IA** (ids `geral`/`meta`/`otm`/`rel`).
-- **Meta Ads:** planilha `1i2qU4Xwfy3M1bpThUyh7A8C4e5dGrbILPss_okqq-7E`, gid `0`
-  (`Day, Campaign Name, Ad Set Name, Ad Name, Amount Spent, Impressions, Link Clicks, Landing Page Views, Checkouts Initiated, Reach`).
+- **Meta Ads:** planilha `1i2qU4Xwfy3M1bpThUyh7A8C4e5dGrbILPss_okqq-7E` — **3 abas SOMADAS** (`META_TABS` no build):
+  aba original (gid `0`, conta que caiu em 24/11 — congelada com o histórico até 23/11) + abas **`BM1`** e **`BM2`**
+  (contas novas, lidas pelo NOME via gviz). Colunas pelo nome (a ordem varia entre abas):
+  `Day, Campaign Name, Ad Set Name, Ad Name, Amount Spent, Impressions, Link Clicks, Landing Page Views, Checkouts Initiated, Reach`
+  (+ opcionais `Campaign ID, Ad Set ID, Ad ID`). Aba que repete ≥50% das linhas de outra é ignorada (sem gasto em dobro);
+  aba extra que não carregar é ignorada com aviso no log (a original é obrigatória). Nova conta/BM = nova entrada em `META_TABS`.
 - **Vendas:** planilha `1_Er3ILbAY4ntIWL6Dxw_bvqDSqDfl36yAquz_RkbBOE`, aba `hotmart`, gid `1313255428`
   (`Data, Produto, Nome, Telefone, Email, UTM Source/Medium/Campaign/Content, Status, Faturamento, SCK`).
   Se o gid não trouxer `Produto`/`Status`, o build lê a aba pelo nome (gviz).
