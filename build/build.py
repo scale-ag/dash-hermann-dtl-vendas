@@ -45,6 +45,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import glob
 import io
 import json
 import os
@@ -61,15 +62,20 @@ from datetime import datetime, timezone, timedelta
 # Meta Ads — "QUERIES TDL META", aba "QUERIES META TRADER LUCRATIVO".
 SPREADSHEET_ID_META = "1i2qU4Xwfy3M1bpThUyh7A8C4e5dGrbILPss_okqq-7E"
 GID_META = "0"
-# Abas do Meta Ads SOMADAS (uma por conta de anúncio/BM). Em 24/11/2026 a conta original caiu: a aba
-# original (gid 0) ficou congelada com o histórico até 23/11 e as contas novas entraram em abas próprias,
-# lidas pelo NOME (gviz). A ordem das colunas pode variar entre abas (o build acha pelo nome do cabeçalho).
-# Proteção: aba que repete ≥50% das linhas de outra já lida é IGNORADA (evita gasto em dobro).
+# Abas do Meta Ads (uma consulta do Adveronix por conta de anúncio). Contas DIFERENTES são somadas; abas
+# que trazem a MESMA conta (gasto por dia igual) NÃO são somadas: em cada dia vale a aba mais atualizada.
+# A ordem das colunas pode variar entre abas (o build acha pelo nome do cabeçalho). Aba extra que não
+# carregar é ignorada com aviso; se NENHUMA aba carregar o build falha (o deploy anterior continua no ar).
 META_TABS = [
-    {"gid": GID_META, "label": "conta original (até 23/11)", "required": True},
+    {"gid": GID_META, "label": "aba principal (gid 0)"},
     {"sheet": "BM1", "label": "BM1"},
     {"sheet": "BM2", "label": "BM2"},
 ]
+# Histórico CONGELADO no repositório (1 CSV por conta que parou de rodar): a planilha é sobrescrita
+# a cada atualização do Adveronix, então o passado de contas que caíram/pararam fica guardado aqui.
+#   1-conta-original-ate-2026-11-23.csv : conta original (caiu em 24/11), 24/09 → 23/11
+#   2-conta-aba-bm2-26-11-a-01-12.csv   : conta que estava na aba BM2 em 02/12 (26/11 → 01/12)
+META_HIST_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "meta_historico")
 # Vendas — "Base [Applications] [UTMs]", aba "hotmart".
 SPREADSHEET_ID_VENDAS = "1_Er3ILbAY4ntIWL6Dxw_bvqDSqDfl36yAquz_RkbBOE"
 GID_VENDAS = "1313255428"
@@ -493,50 +499,168 @@ def meta_index(header, positional=False):
         i = idx.get(k)
         if i is None or i >= len(header) or "id" not in norm(header[i]).split():
             idx[k] = None
+    # Duas consultas LADO A LADO na mesma aba (ex.: A–I antiga sem "Day" + J–S nova com "Day"): o
+    # header_index pegaria a 1ª "Campaign Name"/"Amount Spent" (da consulta antiga) com o "Day" da nova
+    # e misturaria datas e gastos. Coluna repetida -> usa a 1ª ocorrência DEPOIS do "Day".
+    hn = [norm(h) for h in header]
+    d = idx.get("day")
+    blocos = False
+    if d is not None:
+        for k, i in idx.items():
+            if i is None or k == "day" or i >= len(hn):
+                continue
+            same = [j for j, h in enumerate(hn) if h == hn[i]]
+            if len(same) > 1:
+                after = [j for j in same if j > d]
+                idx[k] = after[0] if after else same[-1]
+                blocos = True
+    idx["_blocos"] = blocos
     return idx
 
 
-def merge_meta_tabs(tabs):
-    """tabs = [(label, rows, required)] -> rows num cabeçalho canônico (soma das abas).
-    Cada aba é mapeada pelo NOME das colunas (a ordem pode variar). Aba sem Day/Campaign/Amount Spent
-    é ignorada (ou erro, se obrigatória); aba que repete ≥50% das linhas de outra já lida é ignorada."""
-    out = [[c for _, c in META_CANON]]
-    seen: set = set()
-    for label, rows, required in tabs:
-        if not rows:
-            msg = f"[meta] aba '{label}' vazia"
-            if required:
-                raise SystemExit("ERRO: " + msg)
-            print("  " + msg + " — ignorada", file=sys.stderr)
+_SHEETS_EPOCH = datetime(1899, 12, 30)
+_NUM_DATE_RE = re.compile(r"^(\d{1,4})[/\-.](\d{1,2})[/\-.](\d{1,4})(?:[ T].*)?$")
+
+
+def metric_parser(values):
+    """Conversor das colunas numéricas do Meta. Célula FORMATADA COMO DATA na planilha (ex.: Reach
+    "14/09/1903", Checkouts "10/01/1900") é um número exibido como data: o valor real é o nº de série
+    do Sheets (dias desde 30/12/1899). dd/mm × mm/dd é decidido pela coluna inteira (padrão pt-BR)."""
+    mdy = False
+    for v in values:
+        m = _NUM_DATE_RE.match((v or "").strip())
+        if m and len(m.group(1)) <= 2 and int(m.group(2)) > 12:
+            mdy = True
+            break
+
+    def conv(v) -> float:
+        s = (v or "").strip()
+        m = _NUM_DATE_RE.match(s)
+        if m:
+            a, b, c = m.groups()
+            try:
+                if len(a) == 4:
+                    dt = datetime(int(a), int(b), int(c))
+                else:
+                    dd, mm = (int(b), int(a)) if mdy else (int(a), int(b))
+                    dt = datetime(int(c), mm, dd)
+                return float((dt - _SHEETS_EPOCH).days)
+            except ValueError:
+                pass
+        return to_float(s)
+    return conv
+
+
+_META_NUM = ("spent", "impr", "clicks", "lpv", "ic", "reach")
+
+
+def normalize_meta_tab(label, rows, positional=False):
+    """Aba crua -> linhas no cabeçalho canônico (números já limpos). None se a aba não serve."""
+    if not rows:
+        print(f"  [meta] aba '{label}' vazia — ignorada", file=sys.stderr)
+        return None
+    idx = meta_index(rows[0], positional=positional)
+    missing = [k for k in ("day", "campaign", "spent") if idx.get(k) is None]
+    if missing:
+        print(f"  [meta] aba '{label}' sem as colunas {missing} (cabeçalho: {rows[0][:12]}) — ignorada",
+              file=sys.stderr)
+        return None
+    if idx["_blocos"]:
+        print(f"  [meta] AVISO aba '{label}': colunas repetidas (2 consultas lado a lado?) — usando o bloco "
+              f"que começa no 'Day' (coluna {idx['day'] + 1}); o resto da aba é ignorado", file=sys.stderr)
+    body = [r for r in rows[1:] if any((c or "").strip() for c in r)]
+    conv = {k: metric_parser([cell(r, idx.get(k)) for r in body]) for k in _META_NUM}
+    out, sem_dia, num_data = [], 0, 0
+    for row in body:
+        day = parse_date(cell(row, idx["day"]))
+        if not day or not any(cell(row, idx.get(k)) for k in ("campaign", "adset", "ad")):
+            sem_dia += 1   # sem dia, ou só o "Day" de uma consulta antiga que sobrou embaixo
             continue
-        idx = meta_index(rows[0], positional=required)
-        missing = [k for k in ("day", "campaign", "spent") if idx.get(k) is None]
-        if missing:
-            msg = f"[meta] aba '{label}' sem as colunas {missing} (cabeçalho: {rows[0][:12]})"
-            if required:
-                raise SystemExit("ERRO: " + msg)
-            print("  " + msg + " — ignorada", file=sys.stderr)
-            continue
-        canon_rows, sigs = [], set()
-        for row in rows[1:]:
-            if not any((c or "").strip() for c in row):
-                continue
-            r = [cell(row, idx.get(k)) for k, _ in META_CANON]
-            canon_rows.append(r)
+        r = []
+        for k, _ in META_CANON:
+            v = cell(row, idx.get(k))
+            if k == "day":
+                v = day
+            elif k in _META_NUM:
+                if _NUM_DATE_RE.match(v):
+                    num_data += 1
+                x = conv[k](v)
+                v = ("%.2f" % x) if k == "spent" else ("%g" % x if v else "")
+            r.append(v)
+        out.append(r)
+    if sem_dia:
+        print(f"  [meta] aba '{label}': {sem_dia} linha(s) sem 'Day' ou sem campanha ignorada(s)", file=sys.stderr)
+    if num_data:
+        print(f"  [meta] AVISO aba '{label}': {num_data} número(s) formatado(s) como DATA na planilha "
+              f"(convertidos; formate as colunas como Número)", file=sys.stderr)
+    return out
+
+
+def _close(a: float, b: float) -> bool:
+    return abs(a - b) <= max(1.0, 0.01 * max(a, b))
+
+
+def _same_account(A, B) -> bool:
+    """Duas abas trazem a MESMA conta? Gasto por dia igual (±1%) em ≥ metade dos dias em comum, ou
+    gasto por anúncio igual em ≥ metade das linhas em comum (≥3). O dia mais recente costuma divergir
+    (cada aba atualizou numa hora), por isso a regra é por maioria e não 100%."""
+    days = [d for d in A["dt"].keys() & B["dt"].keys() if A["dt"][d] > 0 and B["dt"][d] > 0]
+    ok_days = sum(_close(A["dt"][d], B["dt"][d]) for d in days)
+    if ok_days and ok_days * 2 >= len(days):
+        return True
+    keys = [k for k in A["kv"].keys() & B["kv"].keys() if A["kv"][k] > 0 or B["kv"][k] > 0]
+    ok_keys = sum(_close(A["kv"][k], B["kv"][k]) for k in keys)
+    return ok_keys >= 3 and ok_keys * 2 >= len(keys)
+
+
+def merge_meta_tabs(sources):
+    """sources = [(label, linhas_canônicas)] (histórico congelado + abas ao vivo).
+    Contas diferentes são SOMADAS. Abas da MESMA conta (ex.: a mesma consulta colada em 2 abas) formam
+    um grupo e, em cada dia, valem só as linhas da aba com MAIOR gasto naquele dia (a atualização mais
+    recente — o gasto do dia só cresce). Por dia e não por anúncio porque o Meta devolve o nome ATUAL do
+    conjunto/anúncio: a mesma linha aparece com nomes diferentes em abas atualizadas em horas diferentes."""
+    src = []
+    for label, rows in sources:
+        dt, kv = defaultdict(float), defaultdict(float)
+        for r in rows:
             sp = to_float(r[4])
-            if sp > 0:
-                sigs.add((parse_date(r[0]), nkey(r[1]), nkey(r[2]), nkey(r[3]), round(sp, 2)))
-        overlap = len(sigs & seen) / len(sigs) if sigs else 0.0
-        if overlap >= 0.5 and not required:
-            print(f"  [meta] aba '{label}' repete {overlap:.0%} das linhas de outra aba — IGNORADA "
-                  f"(evita gasto em dobro)", file=sys.stderr)
-            continue
-        seen |= sigs
-        out.extend(canon_rows)
-        gasto = sum(to_float(r[4]) for r in canon_rows)
-        dias = sorted(d for d in (parse_date(r[0]) for r in canon_rows) if d)
-        print(f"  [meta] aba '{label}': {len(canon_rows)} linhas · gasto R$ {gasto:,.2f} · "
+            dt[r[0]] += sp
+            kv[(r[0], nkey(r[1]), nkey(r[2]), nkey(r[3]))] += sp
+        src.append({"label": label, "rows": rows, "dt": dt, "kv": kv})
+        dias = sorted(dt)
+        print(f"  [meta] aba '{label}': {len(rows)} linhas · gasto R$ {sum(dt.values()):,.2f} · "
               f"{dias[0] if dias else '-'} → {dias[-1] if dias else '-'}", file=sys.stderr)
+
+    parent = list(range(len(src)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    for i in range(len(src)):
+        for j in range(i + 1, len(src)):
+            if find(i) != find(j) and _same_account(src[i], src[j]):
+                parent[find(j)] = find(i)
+    groups = defaultdict(list)
+    for i in range(len(src)):
+        groups[find(i)].append(i)
+
+    out = [[c for _, c in META_CANON]]
+    for members in groups.values():
+        if len(members) == 1:
+            out.extend(src[members[0]]["rows"])
+            continue
+        days = sorted(set().union(*(src[i]["dt"].keys() for i in members)))
+        usado = 0.0
+        for d in days:
+            best = max(members, key=lambda i: (src[i]["dt"].get(d, -1.0), -i))
+            out.extend(r for r in src[best]["rows"] if r[0] == d)
+            usado += src[best]["dt"][d]
+        bruto = sum(sum(src[i]["dt"].values()) for i in members)
+        nomes = " = ".join(f"'{src[i]['label']}'" for i in members)
+        print(f"  [meta] MESMA CONTA em {nomes}: não soma — por dia usa a aba mais atualizada · gasto "
+              f"R$ {usado:,.2f} (R$ {bruto - usado:,.2f} repetido descartado)", file=sys.stderr)
     return out
 
 
@@ -901,25 +1025,36 @@ def main():
     args = ap.parse_args()
 
     vendas_rows = load_vendas(args.vendas_file)
+    sources = []
+    hist = sorted(glob.glob(os.path.join(META_HIST_DIR, "*.csv")))
+    for f in hist:
+        rows = normalize_meta_tab(f"histórico {os.path.basename(f)}", read_csv_file(f))
+        if rows:
+            sources.append((f"histórico {os.path.basename(f)}", rows))
     if args.meta_file:
-        tabs = [(os.path.basename(f), read_csv_file(f), i == 0) for i, f in enumerate(args.meta_file)]
+        tabs = [(os.path.basename(f), read_csv_file(f)) for f in args.meta_file]
     else:
         tabs = []
         for tab in META_TABS:
-            req = bool(tab.get("required"))
             try:
                 if "gid" in tab:
                     rows = fetch_csv(EXPORT_URL.format(sid=SPREADSHEET_ID_META, gid=tab["gid"]))
                 else:
                     rows = fetch_csv(GVIZ_URL.format(sid=SPREADSHEET_ID_META,
                                                      sheet=urllib.parse.quote(tab["sheet"])))
-            except Exception as exc:   # aba extra fora do ar não derruba o build
-                if req:
-                    raise
+            except Exception as exc:   # aba fora do ar não derruba o build (desde que alguma carregue)
                 print(f"  [meta] aba '{tab['label']}' não carregou ({exc!r}) — ignorada", file=sys.stderr)
                 continue
-            tabs.append((tab["label"], rows, req))
-    meta_rows = merge_meta_tabs(tabs)
+            tabs.append((tab["label"], rows))
+    vivas = 0
+    for label, rows in tabs:
+        canon = normalize_meta_tab(label, rows)
+        if canon:
+            sources.append((label, canon))
+            vivas += 1
+    if not vivas:
+        raise SystemExit("ERRO: nenhuma aba do Meta Ads (Queries) carregou com Day/Campaign/Amount Spent")
+    meta_rows = merge_meta_tabs(sources)
 
     data = process(vendas_rows, meta_rows)
     briefings_path = os.path.join(os.path.dirname(os.path.abspath(args.template)), "relatorios.json")

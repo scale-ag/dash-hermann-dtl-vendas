@@ -9,12 +9,19 @@
 - **Funil:** tráfego direto (Meta Ads → página de vendas → checkout Hotmart). Campanhas com prefixo **`DTL`**.
 - **Modelo:** mesmo layout/engine de `scale-ag/dash-giaco-sdc-form7`, adaptado a VENDAS + aba **Otimização**.
   Abas: **Visão Geral · Meta Ads · Otimização · Insights de IA** (ids `geral`/`meta`/`otm`/`rel`).
-- **Meta Ads:** planilha `1i2qU4Xwfy3M1bpThUyh7A8C4e5dGrbILPss_okqq-7E` — **3 abas SOMADAS** (`META_TABS` no build):
-  aba original (gid `0`, conta que caiu em 24/11 — congelada com o histórico até 23/11) + abas **`BM1`** e **`BM2`**
-  (contas novas, lidas pelo NOME via gviz). Colunas pelo nome (a ordem varia entre abas):
+- **Meta Ads:** planilha `1i2qU4Xwfy3M1bpThUyh7A8C4e5dGrbILPss_okqq-7E` — abas `META_TABS` no build: gid `0` + **`BM1`** +
+  **`BM2`** (estas pelo NOME via gviz), todas opcionais (precisa carregar ao menos uma). Colunas pelo nome (a ordem varia):
   `Day, Campaign Name, Ad Set Name, Ad Name, Amount Spent, Impressions, Link Clicks, Landing Page Views, Checkouts Initiated, Reach`
-  (+ opcionais `Campaign ID, Ad Set ID, Ad ID`). Aba que repete ≥50% das linhas de outra é ignorada (sem gasto em dobro);
-  aba extra que não carregar é ignorada com aviso no log (a original é obrigatória). Nova conta/BM = nova entrada em `META_TABS`.
+  (+ opcionais `Campaign ID, Ad Set ID, Ad ID`).
+  **Histórico congelado** em `build/meta_historico/*.csv` (1 CSV por conta que parou; o Adveronix SOBRESCREVE a aba):
+  conta original (caiu em 24/11) 24/09→23/11 · conta que estava na aba BM2 em 02/12 (26/11→01/12). Conta que parar de
+  rodar → salvar a aba dela aqui antes de reaproveitar a aba.
+  **Contas diferentes são somadas; a MESMA conta em várias abas não** (`merge_meta_tabs`): gasto por dia igual (±1%) em
+  ≥ metade dos dias em comum → mesmo grupo → em cada dia valem só as linhas da aba com maior gasto (a mais atualizada).
+  Por dia e não por anúncio porque o Meta devolve o nome ATUAL do conjunto (a mesma linha muda de nome entre abas).
+  Robustez da leitura (`normalize_meta_tab`): 2 consultas lado a lado na aba → usa o bloco depois do `Day`;
+  número formatado como DATA (ex.: Reach "14/09/1903") → nº de série do Sheets (dias desde 30/12/1899); linha sem Day
+  ou sem campanha é descartada. Em 04/12 as 3 abas traziam a mesma conta (gid 0 sobrescrito) → o gasto estava ~2× maior.
 - **Vendas:** planilha `1_Er3ILbAY4ntIWL6Dxw_bvqDSqDfl36yAquz_RkbBOE`, aba `hotmart`, gid `1313255428`
   (`Data, Produto, Nome, Telefone, Email, UTM Source/Medium/Campaign/Content, Status, Faturamento, SCK`).
   Se o gid não trouxer `Produto`/`Status`, o build lê a aba pelo nome (gviz).
@@ -86,6 +93,7 @@ ainda matura); o gestor pode fixar outra no painel (ou `META_CPA` no build). A M
 
 ```
 build/build.py            # lê os 2 CSVs, dedupe, origem, cruzamento UTM×Meta; emite sales[]/meta[] (registros brutos)
+build/meta_historico/     # gasto do Meta CONGELADO das contas que pararam (somado às abas ao vivo)
 build/template.html       # esqueleto HTML (placeholders __STYLES__, __APP_JS__, __DATA_JSON__, __BUILD_ID__)
 build/identidade-visual.css  # TODAS as cores (tema claro/escuro)
 build/estilos.css         # layout/componentes (+ bloco "Aba Otimização")
