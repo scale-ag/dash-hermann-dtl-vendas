@@ -8,3 +8,4 @@ __pycache__/
 
 # CSVs baixados para teste local
 *.csv
+!build/meta_historico/*.csv
